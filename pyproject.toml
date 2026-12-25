@@ -1,0 +1,67 @@
+[project]
+name = "wakeflow"
+version = "0.1.0"
+description = "A durable, event-driven personal agent built with DeepAgents."
+readme = "README.md"
+requires-python = ">=3.12,<3.14"
+license = { text = "MIT" }
+dependencies = [
+    "alembic>=1.14,<2",
+    "asyncpg>=0.30,<1",
+    # Current releases lack Intel macOS wheels; 46.x provides universal2.
+    "cryptography>=46.0.5,<47",
+    "deepagents>=0.7.28,<0.8",
+    "langchain-deepseek>=1.0,<2",
+    "langgraph-checkpoint-postgres>=3.0,<4",
+    "psycopg[binary,pool]>=3.2,<4",
+    "pydantic>=2.10,<3",
+    "pydantic-settings>=2.7,<3",
+    "sqlalchemy[asyncio]>=2.0,<3",
+    "typer>=0.16,<1",
+]
+
+[project.scripts]
+wakeflow = "wakeflow.cli:app"
+
+[build-system]
+requires = ["hatchling>=1.26"]
+build-backend = "hatchling.build"
+
+[dependency-groups]
+dev = [
+    "mypy>=1.14,<2",
+    "pytest>=8.3,<10",
+    "pytest-asyncio>=0.25,<2",
+    "ruff>=0.9,<1",
+    "testcontainers[postgres]>=4.9,<5",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/wakeflow"]
+
+[tool.pytest.ini_options]
+addopts = "-ra"
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]
+markers = [
+    "integration: requires Docker to start a PostgreSQL test container",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "ASYNC", "S"]
+ignore = ["S101"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+packages = ["wakeflow"]
+mypy_path = "src"
+
+[[tool.mypy.overrides]]
+module = ["deepagents.*", "langgraph.*", "langchain_deepseek.*"]
+ignore_missing_imports = true
